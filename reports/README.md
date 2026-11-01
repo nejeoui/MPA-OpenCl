@@ -1,136 +1,101 @@
-# Benchmark reports
+# Benchmark results
 
-One `<Device>_Report.md` (human-readable) and `<Device>_Report.csv`
-(machine-readable) per device, written by `GPU_Host`. Every configuration in
-every report was verified word-for-word against GMP before it was timed; a
-configuration that fails verification is never timed and never appears.
+These are the results of the fixed input-volume campaign (K = 2^22) behind every number in the MPA-OpenCL paper, revised version: 26 GPUs from four vendors, each running the full sweep of 485 configurations, and, on the 23 NVIDIA GPUs, the 60 matching CGBN configurations. Every output word of every launch was checked against GMP, and all 12,610 MPA-OpenCL and 1,380 CGBN configurations verified.
 
-Reproduce a report with:
+The files are generated from the collector output of 26 October 2026 (campaign `6d7cf752`). The raw records with every timing sample, the input fixtures and the campaign packages are in the dataset, [10.5281/zenodo.23862619](https://doi.org/10.5281/zenodo.23862619).
 
-```sh
-./GPU_Host --devices gpu --budget 10800
-```
+`6d7cf752` is the first eight hex digits of the campaign identifier, `6d7cf752a4132f7bf1935c297a717f779fa42c1838b4ad9928ffbb161918eb35`: the SHA-256 of the campaign's definition (`campaign.json` in its package, without the identifier itself), which fixes the protocol, the input volume, the seed and the hashes of the 75 fixtures, the engine sources, the device profiles and the CGBN configuration. A change to any of them would give a different identifier, and every run record carries it.
 
-`GPU_Host` writes into the working directory, so move the resulting pair into
-this folder afterwards.
+## Protocol
 
-## Device index
+- **Workload.** Every launch processes n = K/b operands of b bits with K = 2^22: 16,384 operands at 256 bits, 8,192 at 512, 4,096 at 1024 and 2,048 at 2048, the same for every device, operation and implementation.
+- **Inputs.** 75 fixtures, one per operation and modulus, with stored GMP results, generated from seed 88172645463325252 and checked by SHA-256 on every device.
+- **Launches.** Each configuration runs in its own process: two warm-up and five timed launches. The output buffer is poisoned before each launch, and every output word is compared with GMP after it, warm-ups included.
+- **Time.** The device-event interval around the kernel; the reported time is the minimum of the five timed launches, and every sample is kept. On the Apple M2 the host-measured launch time is primary (see note a).
+- **Controls.** Before its sweep is accepted, each device must detect negative controls: a skipped launch and a launch with one corrupted output word.
 
-`GPU_Host` names each report from the device name the OpenCL runtime reports,
-which is not always the marketing name. ROCm, for instance, reports the LLVM
-target triple, so the AMD card appears as `gfx1010:xnack-` rather than by model.
-This index identifies every report in the directory.
+A *configuration* is one device, operation, modulus and kernel variant. A *cell* is one operation and modulus, 75 in all. A *full sweep* is six variants on all 75 cells plus the reference `w32`, which implements operations 1–7, on 35: 485 configurations.
 
-| Device                        | Vendor | Architecture               | CU  | Memory     | Runtime  | Report file                              |
-|-------------------------------|--------|----------------------------|-----|------------|----------|------------------------------------------|
-| Apple M2                      | Apple  | Apple silicon (M2)         | 10  | 11.84 GiB  | Apple    | Apple_M2_Report.md                       |
-| Intel(R) Graphics             | Intel  | Intel Xe (Core Ultra iGPU) | 64  | 28.01 GiB  | NEO      | Intel_R_Graphics_Report.md               |
-| NVIDIA A100-SXM4-40GB         | NVIDIA | Ampere                     | 108 | 39.49 GiB  | CUDA ICD | NVIDIA_A100-SXM4-40GB_Report.md          |
-| NVIDIA A40                    | NVIDIA | Ampere                     | 84  | 44.43 GiB  | CUDA ICD | NVIDIA_A40_Report.md                     |
-| NVIDIA B200                   | NVIDIA | Blackwell                  | 148 | 178.34 GiB | CUDA ICD | NVIDIA_B200_Report.md                    |
-| NVIDIA B300 SXM6 AC           | NVIDIA | Blackwell                  | 148 | 267.68 GiB | CUDA ICD | NVIDIA_B300_SXM6_AC_Report.md            |
-| NVIDIA GB10                   | NVIDIA | Grace-Blackwell            | 48  | 121.63 GiB | CUDA ICD | NVIDIA_GB10_Report.md                    |
-| NVIDIA GeForce GTX 1060 3GB   | NVIDIA | Pascal                     | 9   | 2.94 GiB   | CUDA ICD | NVIDIA_GeForce_GTX_1060_3GB_Report.md    |
-| NVIDIA GeForce GTX 1660 SUPER | NVIDIA | Turing                     | 22  | 5.61 GiB   | CUDA ICD | NVIDIA_GeForce_GTX_1660_SUPER_Report.md  |
-| NVIDIA GeForce RTX 2060 SUPER | NVIDIA | Turing                     | 34  | 7.60 GiB   | CUDA ICD | NVIDIA_GeForce_RTX_2060_SUPER_Report.md  |
-| NVIDIA GeForce RTX 2070       | NVIDIA | Turing                     | 36  | 7.60 GiB   | CUDA ICD | NVIDIA_GeForce_RTX_2070_Report.md        |
-| NVIDIA GeForce RTX 3060       | NVIDIA | Ampere                     | 28  | 11.63 GiB  | CUDA ICD | NVIDIA_GeForce_RTX_3060_Report.md        |
-| NVIDIA GeForce RTX 3080 Ti    | NVIDIA | Ampere                     | 80  | 11.63 GiB  | CUDA ICD | NVIDIA_GeForce_RTX_3080_Ti_Report.md     |
-| NVIDIA GeForce RTX 4070 Ti    | NVIDIA | Ada Lovelace               | 60  | 11.61 GiB  | CUDA ICD | NVIDIA_GeForce_RTX_4070_Ti_Report.md     |
-| NVIDIA GeForce RTX 5080       | NVIDIA | Blackwell                  | 84  | 15.45 GiB  | CUDA ICD | NVIDIA_GeForce_RTX_5080_Report.md        |
-| NVIDIA GeForce RTX 5090       | NVIDIA | Blackwell                  | 170 | 31.84 GiB  | PoCL     | NVIDIA_GeForce_RTX_5090_Report.md        |
-| NVIDIA GeForce RTX 5090       | NVIDIA | Blackwell                  | 170 | 31.84 GiB  | PoCL     | NVIDIA_GeForce_RTX_5090_Report_sm120.md  |
-| NVIDIA GeForce RTX 5090       | NVIDIA | Blackwell                  | 170 | 31.84 GiB  | PoCL     | NVIDIA_GeForce_RTX_5090_Report_sm120b.md |
-| NVIDIA GeForce RTX 5090       | NVIDIA | Blackwell                  | 170 | 31.84 GiB  | PoCL     | NVIDIA_GeForce_RTX_5090_Report_sm75.md   |
-| NVIDIA H100 80GB HBM3         | NVIDIA | Hopper                     | 132 | 79.19 GiB  | CUDA ICD | NVIDIA_H100_80GB_HBM3_Report.md          |
-| NVIDIA H100 80GB HBM3         | NVIDIA | Hopper                     | 132 | 79.19 GiB  | CUDA ICD | NVIDIA_H100_80GB_HBM3_Report_rerun.md    |
-| NVIDIA H100 NVL               | NVIDIA | Hopper                     | 132 | 93.09 GiB  | CUDA ICD | NVIDIA_H100_NVL_Report.md                |
-| NVIDIA H200 NVL               | NVIDIA | Hopper                     | 132 | 139.80 GiB | CUDA ICD | NVIDIA_H200_NVL_Report.md                |
-| NVIDIA RTX A2000              | NVIDIA | Ampere                     | 26  | 5.66 GiB   | CUDA ICD | NVIDIA_RTX_A2000_Report.md               |
-| NVIDIA TITAN Xp               | NVIDIA | Pascal                     | 30  | 11.89 GiB  | CUDA ICD | NVIDIA_TITAN_Xp_Report.md                |
-| Quadro RTX 6000               | NVIDIA | Turing                     | 72  | 21.97 GiB  | CUDA ICD | Quadro_RTX_6000_Report.md                |
-| Quadro RTX 8000               | NVIDIA | Turing                     | 72  | 47.27 GiB  | CUDA ICD | Quadro_RTX_8000_Report.md                |
-| Tesla P40                     | NVIDIA | Pascal                     | 30  | 23.87 GiB  | CUDA ICD | Tesla_P40_Report.md                      |
-| Tesla V100-PCIE-32GB          | NVIDIA | Volta                      | 80  | 31.73 GiB  | CUDA ICD | Tesla_V100-PCIE-32GB_Report.md           |
-| gfx1010:xnack-                | AMD    | RDNA1 (Navi 10)            | 20  | 7.98 GiB   | ROCm     | gfx1010_xnack-_Report.md                 |
+## Devices
 
-`CU` is the compute-unit count as reported by the runtime; RDNA runtimes report
-work-group processors, so the AMD figure corresponds to roughly twice as many
-physical compute units. Reports with a `_rerun`, `_new`, `_sm75` or `_sm120`
-suffix are repeat runs of the same card, kept because they are the evidence for
-the reproducibility figure and for the PoCL-versus-vendor-ICD comparison.
+| GPU | Architecture | Runtime / driver | MPA-OpenCL | CGBN |
+|:---|:---|:---|---:|---:|
+| [GTX 1060 3GB](devices/gtx1060-3gb.md)<sup>c</sup> | Pascal | NVIDIA 570.211.01 | 485/485 | 60/60 |
+| [Tesla P40](devices/tesla-p40.md) | Pascal | NVIDIA 580.126.09 | 485/485 | 60/60 |
+| [TITAN Xp](devices/titan-xp.md) | Pascal | NVIDIA 580.173.02 | 485/485 | 60/60 |
+| [Tesla V100-PCIE-32GB](devices/v100-pcie-32gb.md) | Volta | NVIDIA 580.173.02 | 485/485 | 60/60 |
+| [GTX 1660 SUPER](devices/gtx1660-super.md) | Turing | NVIDIA 580.178.04 | 485/485 | 60/60 |
+| [RTX 2060 SUPER](devices/rtx2060-super.md) | Turing | NVIDIA 580.126.09 | 485/485 | 60/60 |
+| [RTX 2070](devices/rtx2070.md) | Turing | NVIDIA 580.159.03 | 485/485 | 60/60 |
+| [Quadro RTX 6000](devices/quadro-rtx6000.md) | Turing | NVIDIA 615.71.09 | 485/485 | 60/60 |
+| [Quadro RTX 8000](devices/quadro-rtx8000.md) | Turing | NVIDIA 580.178.04 | 485/485 | 60/60 |
+| [RTX 3060](devices/rtx3060.md) | Ampere | NVIDIA 580.159.03 | 485/485 | 60/60 |
+| [RTX 3080 Ti](devices/rtx3080-ti.md) | Ampere | NVIDIA 595.71.05 | 485/485 | 60/60 |
+| [RTX A2000](devices/rtx-a2000.md) | Ampere | NVIDIA 580.95.05 | 485/485 | 60/60 |
+| [A40](devices/a40.md) | Ampere | NVIDIA 595.99.02 | 485/485 | 60/60 |
+| [A100-SXM4-40GB](devices/a100-sxm4-40gb.md) | Ampere | NVIDIA 580.159.03 | 485/485 | 60/60 |
+| [RTX 4070 Ti](devices/rtx4070-ti.md) | Ada | NVIDIA 595.71.05 | 485/485 | 60/60 |
+| [H100 NVL](devices/h100-nvl.md) | Hopper | NVIDIA 615.71.09 | 485/485 | 60/60 |
+| [H100 80GB HBM3](devices/h100-80gb-hbm3.md) | Hopper | NVIDIA 615.71.09 | 485/485 | 60/60 |
+| [H200 NVL](devices/h200-nvl.md) | Hopper | NVIDIA 615.71.09 | 485/485 | 60/60 |
+| [RTX 5080](devices/rtx5080.md) | Blackwell | NVIDIA 595.71.05 | 485/485 | 60/60 |
+| [RTX 5090](devices/rtx5090.md) | Blackwell | NVIDIA 595.71.05 | 485/485 | 60/60 |
+| [B200](devices/b200.md) | Blackwell | NVIDIA 580.126.09 | 485/485 | 60/60 |
+| [B300 SXM6 AC](devices/b300.md) | Blackwell | NVIDIA 595.84 | 485/485 | 60/60 |
+| [GB10](devices/gb10.md) | Blackwell | NVIDIA 580.173.02 | 485/485 | 60/60 |
+| [Radeon RX 5700 XT](devices/amd-gfx1010.md) | RDNA1 (gfx1010) | ROCm 7.2.4 | 485/485 | – |
+| [Core Ultra 7 265U](devices/intel-ultra7-265u.md)<sup>b</sup> | Xe (iGPU) | NEO 26.09.37435.12 | 485/485 | – |
+| [Apple M2](devices/apple-m2.md)<sup>a</sup> | Apple (iGPU) | Apple OpenCL 1.2 | 485/485 | – |
 
+<sup>a</sup> Apple's runtime reports profiling-event times in Mach ticks, so the host-measured launch time is the primary metric; a calibrated device time is given alongside (`calibrated_device_minimum_seconds`).  
+<sup>b</sup> Run with the driver's time limits disabled and the desktop stopped. With the default limits the driver stopped the eight longest exponentiations; every configuration runs in its own process, so each reset stayed with its own configuration.  
+<sup>c</sup> CGBN's CUDA 12.9 build ran through CUDA minor-version compatibility on driver 570.  
 
-## Available results table
+## Files
 
-`ok` means the column is present and valid. `-` means the column is not present.
+| File | Contents |
+|:---|:---|
+| [`campaign-status.md`](campaign-status.md) | completion per device |
+| [`mpa-results.csv`](mpa-results.csv) | one row per verified MPA-OpenCL configuration (12,610) |
+| [`cgbn-results.csv`](cgbn-results.csv) | one row per verified CGBN configuration (1,380) |
+| [`comparisons.csv`](comparisons.csv) | one row per CGBN comparison (1,380) |
+| `devices/<profile_id>.md` | one page per GPU |
 
-`cells` is the number of configurations that were verified against GMP and then
-timed on that device. `vars` counts how many of the seven build-time variants
-completed the *entire* cross-product of operations and moduli, so it is a
-coverage figure, not a pass rate: a variant that ran 40 configurations
-correctly out of 75 contributes 0. Two different things reduce it. On most
-devices the time budget ran out, which is why the widest and slowest cells are
-missing. 
+In the result files, `profile_id` names the device and `key` the configuration. `modulus_id` 0–4 is secp256k1, RSA-256, brainpoolP512r1, p1024 and p2048; `items` is the number of operands per launch; `minimum_seconds`, `median_seconds`, `mean_seconds` and `maximum_seconds` summarise the five timed launches in the metric named by `timing_metric`; `checked_results` counts the results compared with GMP over all seven launches; and `ops_per_second` is `items` divided by `minimum_seconds`. In `comparisons.csv`, `best_variant` is the fastest verified MPA-OpenCL variant and `ratio_cgbn_over_mpa` is `cgbn_seconds` divided by `mpa_seconds`, above 1 when the MPA-OpenCL time is shorter.
 
-```
-report                           vars  cells  MPA  CPU  CGBN
-Apple_M2                           7/7    485  ok    -     -
-NVIDIA_A100-SXM4-40GB              7/7    485  ok    -    ok
-NVIDIA_A40                         7/7    485  ok    -    ok
-NVIDIA_B200                        7/7    485  ok   ok    ok
-NVIDIA_B300_SXM6_AC                7/7    485  ok    -    ok
-NVIDIA_GB10                        7/7    485  ok    -     -
-NVIDIA_GeForce_GTX_1060_3GB        7/7    485  ok    -     -
-NVIDIA_GeForce_GTX_1660_SUPER      7/7    485  ok    -     -
-NVIDIA_GeForce_RTX_2060_SUPER      7/7    485  ok    -     -
-NVIDIA_GeForce_RTX_2070            7/7    485  ok   ok     -
-NVIDIA_GeForce_RTX_3060            7/7    485  ok    -     -
-NVIDIA_GeForce_RTX_5080            7/7    485  ok    -    ok
-NVIDIA_H100_80GB_HBM3              7/7    485  ok   ok    ok
-NVIDIA_H200_NVL                    7/7    485  ok    -    ok
-NVIDIA_RTX_A2000                   7/7    485  ok    -     -
-gfx1010_xnack-                     7/7    485  ok    -     -
-NVIDIA_GeForce_RTX_3080_Ti         5/7    335  ok    -     -
-NVIDIA_GeForce_RTX_4070_Ti         5/7    335  ok    -     -
-NVIDIA_H100_NVL                    4/7    300  ok   ok    ok
-NVIDIA_TITAN_Xp                    4/7    332  ok    -     -
-Tesla_V100-PCIE-32GB               4/7    331  ok    -    ok
-Quadro_RTX_8000                    2/7    246  ok    -    ok
-NVIDIA_GeForce_RTX_5090            1/7     75  ok    -     -
-Tesla_P40                          1/7    149  ok    -     -
-Intel_R_Graphics                   0/7     40  ok    -     -
-Quadro_RTX_6000                    0/7    147  ok    -    ok
+## Summary
 
-every column valid (MPA + CPU + CGBN): NVIDIA_B200, NVIDIA_H100_80GB_HBM3, NVIDIA_H100_NVL
-...of those, with all seven variants: NVIDIA_B200, NVIDIA_H100_80GB_HBM3
-MPA data usable: 26/26 reports
-```
+- **Interleaved layout.** An interleaved variant is the fastest in the majority of the 75 cells on 25 of the 26 GPUs (41 to 68 cells; 36 on the Apple M2), and in 20 to 34 of the 35 cells where `w32` also competes.
+- **`mul_hi()`.** Modular exponentiation is faster without it on all 26 GPUs: median 1.82 times (1.07 to 2.10). The operations that never reach the multiply–accumulate path stay at 0.98 to 1.01.
+- **MODMUL_R2.** It is a median 7.2 times faster than MODMUL (0.87 to 22.5) over 780 configurations.
+- **`w8`.** At 2048 bits its modular exponentiation takes a median 43 times as long as the fastest optimised 32-bit variant (10 to 79).
+- **CGBN.** MPA-OpenCL has the shorter time in 525 of the 1,380 comparisons and CGBN in 855. The ratio is above 1 at 256 bits for most operations, including modular exponentiation on every NVIDIA GPU, mixed at 512 bits and below 1 at 1024 and 2048 bits; product-scanning multiplication, MODMUL and DIVIDE are below 1 at every width. The ratios describe this workload only and do not show that either library is faster in general.
 
-## Which reports the paper's figures come from
+## CPUs through PoCL
 
-- CGBN comparison (10.8x, 3.25x, 1.64x, 0.97x at 256, 512, 1024 and 2048 bits)
-  and the CPU comparison (502x single-threaded GMP, 40x across the host's 40
-  threads): `NVIDIA_H100_NVL_Report.md`. The sweep and CGBN both ran at 500000
-  items, with `cgbn/cgbn_results_NVIDIA_H100_NVL.tsv` written by the same run.
-  All columns valid; covers the four `w32-*` variants.
-- Seven-variant coverage and the interleaved-layout result: the reports listed
-  as 7/7 in the table above.
-- Portability and correctness across 26 devices: every report, since the MPA
-  measurements are valid throughout.
+The same protocol and inputs were also run through PoCL on the CPUs below, with one PoCL worker per physical core.
 
-## `cgbn/`
+| Device | Runtime | Verified | Campaign |
+|:---|:---|---:|:---|
+| 2 × Intel Xeon X5660 | PoCL 1.8, x86-64 (12 workers) | 485/485 | `1f500ab4` |
+| 2 × Intel Xeon E5-2680 v4 | PoCL 1.8, x86-64 (9 workers) | 485/485 | `9e2a2cb2` |
+| AMD EPYC 7702 | PoCL 1.8, x86-64 (64 workers) | 485/485 | `e9d3196e` |
+| AMD Ryzen 5 1400 | PoCL 5.0, x86-64 (4 workers) | 485/485 | `8b9f9c61` |
+| AMD Ryzen 7 5800X | PoCL 5.0, x86-64 (8 workers) | 485/485 | `8af69061` |
+| NVIDIA GB10 CPU (Arm) | PoCL 1.8, aarch64 (20 workers) | 485/485 | `1f500ab4` |
+| Apple M2 CPU (Arm) | PoCL 1.8, aarch64 in a Linux VM (8 workers) | 485/485 | `8b20e76d` |
+| Apple M3 Pro CPU (Arm) | PoCL 1.8, aarch64 in a Linux VM (12 workers) | 485/485 | `8b20e76d` |
 
-CGBN reference results, one file per device, as produced by `cgbn_bench.cu`. The
-device and item count are recorded in each file's header, and `GPU_Host` refuses
-a file whose device does not match the report it is building.
+## Reproducing
 
-## `ablation/`
+1. Install an OpenCL 1.2 runtime for the device, GMP and a C99 compiler; the CGBN comparison also needs CUDA 12.9 and the CGBN sources.
+2. Verify the device: `make test` must report `0 failed`.
+3. Check the 75 input fixtures of the dataset against its `SHA256SUMS`.
+4. Run the campaign for the device profile (`campaign.py verify`, `prepare`, `run`). It first detects the negative controls, then runs all 485 configurations, and the 60 CGBN configurations on NVIDIA.
+5. Collect: `collector.py` re-checks every record against the hashes of the sources and fixtures and against the plan, and writes `campaign-status.md` and the result files from the raw records.
 
-Controls behind specific claims, each row carrying its own `device` column:
+`docs/REPRODUCE.md` gives the commands and expected output, and every campaign package in the dataset contains the harness. Timings vary with the device, driver and host.
 
-- `order_mulhi_first.csv`, `order_mulhi_second.csv` -- the same cells with the
-  `mul_hi` variants run in both orders, to show the effect is not an artifact of
-  run order, clock ramp or thermal drift.
-- `reduce_old_GeForce_RTX_5060.csv`, `reduce_new_GeForce_RTX_5060.csv` -- the
-  REDUCE operation before and after the Montgomery-based rewrite.
+## Earlier reports
+
+The per-device reports that `GPU_Host` wrote for version 1.0.0 are kept at [v1.0.0/reports](https://github.com/nejeoui/MPA-OpenCl/tree/v1.0.0/reports). They are superseded by this campaign and should not be compared with it: their batch sizes were chosen per device, each configuration was checked on one verification launch rather than on every timed launch, and their CGBN comparison did not use identical inputs or output contracts. `GPU_Host` remains the tool for sweeping your own devices; it writes its report to the working directory.

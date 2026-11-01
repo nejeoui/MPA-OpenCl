@@ -45,11 +45,11 @@ char ansi[]= "\x1b[32m";
 void printArray(unsigned short*  bytes,const int SIZE,const size_t ID) {
 
         char charAti[8];
-        sprintf(charAti,"[%5ld", bytes[ID*SIZE]);
+        sprintf(charAti,"[%5d", bytes[ID*SIZE]);
         printf("%s",charAti );
            for (int i = 1; i < SIZE; i++){
 
-            sprintf(charAti,",%5ld", bytes[i+ID*SIZE]);
+            sprintf(charAti,",%5d", bytes[i+ID*SIZE]);
             printf("%s",charAti );
      }
 
@@ -166,7 +166,7 @@ void printDeviceInfo(cl_device_id device)
 
     clError = clGetDeviceInfo(device, CL_DEVICE_MAX_WORK_GROUP_SIZE,
                               sizeof(size_t), querySize_t, NULL);
-    printf("CL_DEVICE_MAX_WORK_GROUP_SIZE: %d\n", querySize_t[0]);
+    printf("CL_DEVICE_MAX_WORK_GROUP_SIZE: %zu\n", querySize_t[0]);
 
     clError = clGetDeviceInfo(device, CL_DEVICE_MAX_WORK_ITEM_SIZES,
                               3*sizeof(size_t), querySize_t, NULL);
@@ -287,8 +287,9 @@ int main(int argc, char **argv)
 unsigned long long int iterations;
 
            if (argc < 5) {
-               fprintf(stderr, "Usage: %s NumberOfIteration OPERATOR BITLENGTH WORDSIZE [DEBUG_MODE] \n", argv[0]);
-               exit(EXIT_FAILURE);
+               int help = argc == 2 && (!strcmp(argv[1], "-h") || !strcmp(argv[1], "--help"));
+               fprintf(help ? stdout : stderr, "Usage: %s NumberOfIteration OPERATOR BITLENGTH WORDSIZE [DEBUG_MODE] \n", argv[0]);
+               exit(help ? EXIT_SUCCESS : EXIT_FAILURE);
            }
 
            str = argv[1];

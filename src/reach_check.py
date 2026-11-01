@@ -80,4 +80,11 @@ def main():
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] in (["-h"], ["--help"]):
+        print("usage: reach_check.py\n"
+              "  evaluates a reference CIOS model over every odd modulus below %d at the\n"
+              "  (w,T) settings %s, and exits 0 only\n"
+              "  if the Montgomery post-condition A == m is reached under some composite\n"
+              "  modulus and under no prime modulus" % (MODULUS_BOUND, PARAMS))
+        sys.exit(0)
     sys.exit(main())

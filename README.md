@@ -138,6 +138,10 @@ host that sticks to `MODMUL` and `MODEXP` computes nothing beyond `m'`.
 ```
 src/            all source: the OpenCL kernels, the hosts, the GMP reference
                 model and the helper scripts
+tools/          run_k22.py, which runs the article's measurement campaign on any
+                OpenCL GPU or CPU
+docs/           REPRODUCE.md, the reproduction of the article's results
+reports/        the campaign's results for each GPU
 Makefile        builds the binaries at the repository root
 LICENSE.txt     Apache Software License v2
 NOTICE
@@ -163,6 +167,8 @@ make bench      # the three original timing hosts
 make ecdsa      # batched P-256 ECDSA verification, validated against OpenSSL
 make run        # minimal host, no GMP and no OpenSSL
 ```
+
+Every program prints its usage with `-h` or `--help`.
 
 `ecdsa_bench` generates fresh P-256 key pairs and signatures with OpenSSL,
 deliberately corrupts a configurable fraction of them, and checks the device
@@ -202,6 +208,19 @@ evaluates a reference CIOS model over every odd modulus below 64 at five
 reachable only for composite moduli — so a suite restricted to primes cannot
 detect a wrong conditional subtraction there. It runs in about a second and
 exits non-zero if the property fails.
+
+## Reproducing the article's results
+
+The measurements of the article come from one campaign on 26 GPUs and eight
+CPUs: the same 485 configurations and 75 input files on every device, and every
+output word of every warm-up and timed launch compared with GMP. The campaign
+harness, inputs, raw records and analysis scripts are archived at
+https://doi.org/10.5281/zenodo.23862619.
+[docs/REPRODUCE.md](docs/REPRODUCE.md) gives the commands: `make test` on your
+device, then `tools/run_k22.py --gpu` or `--cpu`, which runs the campaign on any
+OpenCL GPU or CPU. Without the hardware, the archived runs regenerate the
+article's counts, ratios and tables. [reports/](reports/README.md) gives the
+results for each GPU.
 
 ## Kernel dependencies
 

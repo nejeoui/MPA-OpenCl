@@ -46,11 +46,11 @@ char ansi[]= "\x1b[32m";
 void printArray(unsigned char*  bytes,const int SIZE,const size_t ID) {
 
         char charAti[5];
-        sprintf(charAti,"[%3ld", bytes[ID*SIZE]);
+        sprintf(charAti,"[%3d", bytes[ID*SIZE]);
         printf("%s",charAti );
            for (int i = 1; i < SIZE; i++){
 
-            sprintf(charAti,",%3ld", bytes[i+ID*SIZE]);
+            sprintf(charAti,",%3d", bytes[i+ID*SIZE]);
             printf("%s",charAti );
      }
 
@@ -256,8 +256,9 @@ int main(int argc, char **argv)
 unsigned long long int iterations;
 
            if (argc < 5) {
-               fprintf(stderr, "Usage: %s NumberOfIteration OPERATOR BITLENGTH WORDSIZE [DEBUG_MODE] \n", argv[0]);
-               exit(EXIT_FAILURE);
+               int help = argc == 2 && (!strcmp(argv[1], "-h") || !strcmp(argv[1], "--help"));
+               fprintf(help ? stdout : stderr, "Usage: %s NumberOfIteration OPERATOR BITLENGTH WORDSIZE [DEBUG_MODE] \n", argv[0]);
+               exit(help ? EXIT_SUCCESS : EXIT_FAILURE);
            }
 
            str = argv[1];

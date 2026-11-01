@@ -1,7 +1,7 @@
 {
   "title": "MPA-OpenCL: A Differentially Verified Multiple-Precision Arithmetic Library for Heterogeneous Devices",
-  "description": "<p>MPA-OpenCL is a portable multiple-precision arithmetic library written in standard OpenCL C. It provides fifteen fixed-width big-integer operations &mdash; comparison, addition, subtraction, two multiplication algorithms, exponentiation, division, integer square root, reduction, modular addition and subtraction, two modular multiplication routes, Montgomery multiplication and modular exponentiation &mdash; at operand widths from 256 to 2048 bits and machine word sizes of 8, 16 and 32 bits, on any OpenCL 1.2 device.</p><p>Its distinguishing feature is verification. Every output word is checked against GMP across the full cross-product of operations, moduli and kernel variants, with directed edge cases and with the test harness itself validated by fault injection; the benchmark verifies each configuration before timing it, so a fast but incorrect kernel cannot be reported as a speedup.</p><p>This release includes benchmark reports for 26 GPUs across four vendors and five OpenCL runtimes, covering 10225 timed configurations with no incorrect result attributable to the library.</p>",
-  "version": "1.0.0",
+  "description": "<p>MPA-OpenCL is a multiple-precision integer arithmetic library written in standard OpenCL C. It provides fifteen fixed-width operations &mdash; comparison, addition, subtraction, two multiplication algorithms, exponentiation, division, integer square root, reduction, modular addition and subtraction, two modular multiplication routes, Montgomery multiplication and modular exponentiation &mdash; at operand widths from 256 to 2048 bits with 8-, 16- and 32-bit words, from one source for any OpenCL 1.2 device.</p><p>The library is distributed with tools that make correctness a condition of every measurement. Results are compared word by word with GMP on directed edge cases and seeded random operands, and the benchmark checks every output word of every warm-up and timed launch, so a fast but incorrect kernel cannot be reported as a speedup.</p><p>Version 1.0.1 is the version described in the article <em>MPA-OpenCL: A Differentially Verified Multiple-Precision Arithmetic Library for Heterogeneous Devices</em>. Its OpenCL kernels are unchanged from version 1.0.0. It adds tools/run_k22.py, which runs the article's measurement campaign on any OpenCL GPU or CPU with one command, and a step-by-step reproduction guide (docs/REPRODUCE.md); every program in src/ and tools/ now accepts -h/--help, which fixes the crash of GPU_Host --help in version 1.0.0. In the article's measurements, all 485 configurations verified on 26 GPUs from four vendors and on x86 and Arm CPUs through PoCL, with no incorrect result attributable to the library; the reports folder gives the results for each GPU.</p><p>The campaign harness, inputs, reference results, raw measurements and analysis scripts are archived separately: <a href=\"https://doi.org/10.5281/zenodo.23862619\">https://doi.org/10.5281/zenodo.23862619</a>.</p>",
+  "version": "1.0.1",
   "upload_type": "software",
   "access_right": "open",
   "license": "Apache-2.0",
@@ -10,6 +10,14 @@
       "name": "Nejeoui, Abderrazzak",
       "affiliation": "National School of Applied Sciences, Cadi Ayyad University, Marrakesh, Morocco",
       "orcid": "0009-0000-6004-1777"
+    }
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.23862619",
+      "relation": "isSupplementedBy",
+      "resource_type": "dataset",
+      "scheme": "doi"
     }
   ],
   "keywords": [

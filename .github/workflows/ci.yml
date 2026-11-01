@@ -24,8 +24,17 @@ jobs:
       - name: Show the device under test
         run: clinfo --list
 
-      - name: Build
-        run: make
+      - name: Build, stopping on any format string that does not match its arguments
+        run: make CFLAGS="-O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -Werror=format -Wno-error=format-truncation -Wno-error=format-overflow"
+
+      - name: Every program prints its usage with --help and exits 0
+        run: |
+          for p in mpa_test mpa_bench mpa_compare ecdsa_bench mpa_run GPU_Host mpa_8bits mpa_16bits mpa_32bits; do
+            ./$p --help
+          done
+          for s in src/reach_check.py src/cgbn_merge.py src/rebuild_cgbn_column.py src/validate_reports.py tools/run_k22.py; do
+            python3 $s --help
+          done
 
       - name: mpa_run must link neither GMP nor OpenSSL
         run: |

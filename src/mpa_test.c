@@ -118,7 +118,11 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--seed") && i+1 < argc) seed = strtoul(argv[++i], NULL, 10);
         else if (!strcmp(argv[i], "--width") && i+1 < argc) onlyWidth = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--verbose")) g_verbose = 1;
-        else { fprintf(stderr, "usage: %s [--items N] [--seed S] [--width 8|16|32] [--verbose]\n", argv[0]); return 2; }
+        else {
+            int help = !strcmp(argv[i], "-h") || !strcmp(argv[i], "--help");
+            fprintf(help ? stdout : stderr, "usage: %s [--items N] [--seed S] [--width 8|16|32] [--verbose]\n", argv[0]);
+            return help ? 0 : 2;
+        }
     }
     if (items < EDGE_CASES) items = EDGE_CASES;
     rngState = seed;

@@ -235,9 +235,10 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--csv")   && i+1 < argc) csvPath = argv[++i];
         else if (!strcmp(argv[i], "--all-ops")) allOps = 1;
         else {
-            fprintf(stderr, "usage: %s [--items N] [--reps R] [--bits 256|512|1024|2048]\n"
+            int help = !strcmp(argv[i], "-h") || !strcmp(argv[i], "--help");
+            fprintf(help ? stdout : stderr, "usage: %s [--items N] [--reps R] [--bits 256|512|1024|2048]\n"
                             "          [--op NAME] [--all-ops] [--csv FILE]\n", argv[0]);
-            return 2;
+            return help ? 0 : 2;
         }
     }
     if (reps < 1) reps = 1;

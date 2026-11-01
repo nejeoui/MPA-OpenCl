@@ -146,10 +146,11 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--mulhi")) clFlags =
             "-DMPA_MULHI=1 -DMPA_REGACC=1 -DMPA_FUSED_CIOS=1 -DMPA_UNROLL=1";
         else {
-            fprintf(stderr, "usage: %s [--items N] [--reps R] [--bits B]\n"
+            int help = !strcmp(argv[i], "-h") || !strcmp(argv[i], "--help");
+            fprintf(help ? stdout : stderr, "usage: %s [--items N] [--reps R] [--bits B]\n"
                             "          [--op MODMUL|MODMUL_R2|MODEXP|MULTIPLY]\n"
                             "          [--mulhi] [--flags \"-D...\"]\n", argv[0]);
-            return 2;
+            return help ? 0 : 2;
         }
     }
     if (reps < 1) reps = 1;

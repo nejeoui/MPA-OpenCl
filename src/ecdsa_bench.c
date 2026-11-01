@@ -150,8 +150,12 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--tamper")&& i+1 < argc) tamperPct = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--kernel")&& i+1 < argc) kernelFile = argv[++i];
         else if (!strcmp(argv[i], "--baseline")) kernelFile = "ecdsaKernel.cl";
-        else { fprintf(stderr, "usage: %s [--items N] [--reps R] [--tamper PCT]\n"
-                               "          [--kernel FILE] [--baseline]\n", argv[0]); return 2; }
+        else {
+            int help = !strcmp(argv[i], "-h") || !strcmp(argv[i], "--help");
+            fprintf(help ? stdout : stderr, "usage: %s [--items N] [--reps R] [--tamper PCT]\n"
+                                            "          [--kernel FILE] [--baseline]\n", argv[0]);
+            return help ? 0 : 2;
+        }
     }
     if (reps < 1) reps = 1;
 

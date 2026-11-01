@@ -334,11 +334,12 @@ static void dispatch(const char *name, int bits, const mpz_t p, int items, int r
 
 int main(int argc, char **argv)
 {
-    if (argc < 2) {
-        fprintf(stderr,
+    int help = argc == 2 && (!strcmp(argv[1], "-h") || !strcmp(argv[1], "--help"));
+    if (argc < 2 || help) {
+        fprintf(help ? stdout : stderr,
             "usage: %s moduli.tsv [items] [reps] > cgbn_results.tsv\n"
             "       produce moduli.tsv with: ./GPU_Host --dump-moduli > moduli.tsv\n", argv[0]);
-        return 2;
+        return help ? 0 : 2;
     }
     const int items = (argc > 2) ? atoi(argv[2]) : 20000;
     const int reps  = (argc > 3) ? atoi(argv[3]) : 5;

@@ -340,17 +340,21 @@ int main(int argc, char **argv)
             return 0;
         }
         else {
-            fprintf(stderr,
-                "usage: %s [--items N] [--reps N] [--min-items N] [--budget SECONDS] "
-                "[--variant NAME] [--variants NAME,NAME,...] [--devices all|gpu|cpu] [--verbose]\n"
-                "       %s   variants: w8 w16 w32 w32-opt w32-o64 w32-il w32-il64\n"
-                "       %s   --variants runs only those, in the order given, so a budget\n"
-                "       %s   spends itself on the kernels you care about first. Append\n"
-                "       %s   :N to a name to run it at items/N, e.g. --variants w32-il64,w8:10\n"
+            int help = !strcmp(argv[i], "-h") || !strcmp(argv[i], "--help");
+            fprintf(help ? stdout : stderr,
+                "usage: %s [--items N] [--reps N] [--min-items N] [--budget SECONDS]\n"
+                "          [--variant NAME] [--variants NAME,NAME,...] [--devices all|gpu|cpu]\n"
+                "          [--cgbn FILE] [--verbose]\n"
                 "       %s --dump-moduli    (name/bits/hex for cgbn_bench)\n"
-                "       %s --print-sizing   (the auto-derived items/min-items, then exit)\n",
-                argv[0], argv[0], argv[0], argv[0], argv[0], argv[0]);
-            return 2;
+                "       %s --print-sizing   (the auto-derived items/min-items, then exit)\n"
+                "  variants: w8 w16 w32 w32-opt w32-o64 w32-il w32-il64\n"
+                "  --variants runs only those, in the order given, so a budget spends itself\n"
+                "  on the kernels you care about first. Append :N to a name to run it at\n"
+                "  items/N, e.g. --variants w32-il64,w8:10\n"
+                "  --cgbn names the cgbn_bench results for this device\n"
+                "  (default cgbn_results_<device>.tsv)\n",
+                argv[0], argv[0], argv[0]);
+            return help ? 0 : 2;
         }
     }
     if (items < 64) items = 64;

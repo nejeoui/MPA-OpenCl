@@ -1,5 +1,11 @@
 import csv, glob, os, re, sys, statistics as st
 
+if sys.argv[1:] in (['-h'], ['--help']):
+    print("usage: validate_reports.py\n"
+          "  run in a folder of GPU_Host reports: checks each *_Report.csv, with its .md,\n"
+          "  for variant coverage, mismatches, the CPU baselines and the CGBN column")
+    sys.exit(0)
+
 V = ['w8','w16','w32','w32-opt','w32-o64','w32-il','w32-il64']
 FULL = {v: (35 if v == 'w32' else 75) for v in V}
 

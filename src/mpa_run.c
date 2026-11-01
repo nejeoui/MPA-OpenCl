@@ -201,13 +201,15 @@ static cl_device_id pick_device(void)
 int main(int argc, char **argv)
 {
     if (argc < 4) {
-        fprintf(stderr,
+        int help = argc == 2 && (!strcmp(argv[1], "-h") || !strcmp(argv[1], "--help"));
+        FILE *out = help ? stdout : stderr;
+        fprintf(out,
                 "usage: %s <op> <p-hex> <a-hex> <b-hex> [<a-hex> <b-hex> ...]\n"
                 "       %s <op> <p-hex> <a-hex> [<a-hex> ...]   (reduce, isqrt)\n"
                 "ops:", argv[0], argv[0]);
-        for (int i = 0; i < NOPS; i++) fprintf(stderr, " %s", OPS[i].name);
-        fprintf(stderr, "\n");
-        return EXIT_FAILURE;
+        for (int i = 0; i < NOPS; i++) fprintf(out, " %s", OPS[i].name);
+        fprintf(out, "\n");
+        return help ? EXIT_SUCCESS : EXIT_FAILURE;
     }
 
     int oi = -1;

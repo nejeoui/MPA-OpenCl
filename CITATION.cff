@@ -2,14 +2,16 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "MPA-OpenCL: A Differentially Verified Multiple-Precision Arithmetic Library for Heterogeneous Devices"
 abstract: >-
-  A portable multiple-precision arithmetic library written in standard OpenCL C,
-  providing fifteen fixed-width big-integer operations at operand widths from 256
-  to 2048 bits and machine word sizes of 8, 16 and 32 bits, on any OpenCL 1.2
-  device. Every output word is checked against GMP across the full cross-product
-  of operations, moduli and kernel variants before any configuration is timed.
+  A multiple-precision integer arithmetic library written in standard OpenCL C,
+  providing fifteen fixed-width operations at operand widths from 256 to 2048
+  bits with 8-, 16- and 32-bit words, from one source for any OpenCL 1.2 device.
+  It is distributed with tools that make correctness a condition of every
+  measurement: results are compared word by word with GMP, and the benchmark
+  checks every output word of every warm-up and timed launch.
 type: software
-version: 1.0.0
-date-released: "2026-09-15"
+version: 1.0.1
+date-released: "2026-11-01"
+doi: 10.5281/zenodo.22760635
 license: Apache-2.0
 repository-code: "https://github.com/nejeoui/MPA-OpenCl"
 authors:
@@ -23,3 +25,13 @@ keywords:
   - GPU computing
   - Montgomery multiplication
   - differential testing
+references:
+  - type: dataset
+    title: "MPA-OpenCL: inputs, reference results and measurements of the fixed input-volume campaign (K = 2^22)"
+    authors:
+      - family-names: Nejeoui
+        given-names: Abderrazzak
+    doi: 10.5281/zenodo.23862619
+    publisher:
+      name: Zenodo
+    year: 2026

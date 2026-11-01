@@ -122,6 +122,10 @@ def main(report_base, tsv_path):
     print(f"{md_path}: CGBN cells and ratios rebuilt, provenance banner added")
 
 if __name__ == '__main__':
+    usage = "usage: rebuild_cgbn_column.py <Report base name> <cgbn_results TSV>"
+    if sys.argv[1:] in (['-h'], ['--help']):
+        print(usage + "\n\n" + __doc__.strip())
+        sys.exit(0)
     if len(sys.argv) != 3:
-        sys.exit("usage: rebuild_cgbn_column.py <Report base name> <cgbn_results TSV>")
+        sys.exit(usage)
     main(sys.argv[1], sys.argv[2])
